@@ -476,6 +476,8 @@ knowing. Bracketed values are defaults.
 | `X87_DISABLE_FUSIONS=fild_fistp,fld_fstp_m80` | send adjacent `fld m80; fstp m80` pairs, and `fild m64; fistp m64` pairs in runs with other x87 work, through binary64 instead of copying the bytes exactly when `X87_NATIVE_SLOTS=0`; with the native slots the bytes are copied exactly anyway, and replies of only integer loads and stores stay exact through native transport [both on] |
 | `X87_DISABLE_SINGLE_FAST=1`, `X87_DISABLE_CACHE=1` | disable the single-op fast path, the cross-instruction register cache |
 | `X87_STRICT_ALLOC=1` | assert when the translator runs out of scratch registers, instead of declining the request to stock with one `failed in block hash=0xH` line [off; the test harness sets it] |
+| `X87_FUSE_GAP_STRICT=1` | `fld_gap_fstp` copies an `fld m32/m64`, up to four independent integer/SSE instructions and an `fstp m32/m64` as one load and one store at the `fld`, with no x87 state traffic. By default the instructions between may touch memory provably disjoint from the target; `=1` fuses only when they touch none. Rules and deviations: [docs/internals.md](docs/internals.md#fld_gap_fstp-float-copies-around-unrelated-instructions) [off] |
+| `X87_LOG_GAP_FUSE=1` | one stderr line per `fld_gap_fstp` copy fused |
 
 Per-block knobs, keyed by the content hash `profile_analyze` prints, for
 bisecting a suspected miscompile in a live workload or working around one at
